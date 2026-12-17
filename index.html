@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Shoe Shop / 我的鞋店</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fafafa;color:#111}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:14px 16px;z-index:5}
+h1{margin:0;font-size:22px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select,button{padding:10px 12px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:15px}
+button{cursor:pointer}button.on{background:#111;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:16px;max-width:1100px;margin:auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #eee;cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eee}
+.card .p{padding:10px}.price{font-weight:700}.muted{color:#666;font-size:13px}
+#more{display:block;margin:10px auto 40px;padding:12px 28px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:20;color:#fff}
+.modal.open{display:flex;flex-direction:column}
+.modal img.main{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:pinch-zoom}
+.modal .tools{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
+.modal .info{padding:0 16px 8px;text-align:center}
+.empty{text-align:center;color:#777;padding:60px 16px}
+</style></head><body>
+<header><h1 id="shop">My Shoe Shop</h1>
+<div class="bar">
+<button id="langBtn">中文 / EN</button>
+<input id="q" placeholder="Search / 搜索" style="flex:1;min-width:140px">
+<select id="cat"><option value="">All / 全部</option><option value="shoes">Shoes / 鞋</option><option value="clothes">Clothes / 衣服</option><option value="men">Men / 男</option><option value="women">Women / 女</option></select>
+</div></header>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden></div>
+<button id="more">Load more / 加载更多</button></main>
+<div class="modal" id="modal"><div class="info" id="minfo"></div><img class="main" id="mimg" alt="">
+<div class="tools"><button id="prev">‹ Prev</button><button id="zoom">Zoom + / 放大</button><button id="next">Next ›</button><button id="close">Close / 关闭</button></div></div>
+<script>
+let lang=localStorage.lang||'en',all=[],shown=24,cur=null,idx=0,zoomed=false;
+const T={en:{shop:'My Shoe Shop',empty:'No products yet.',more:'Load more'},zh:{shop:'我的鞋店',empty:'还没有商品。',more:'加载更多'}};
+const $=id=>document.getElementById(id);
+function title(p){return lang==='zh'?(p.title_zh||p.title_en||''):(p.title_en||p.title_zh||'')}
+function desc(p){return lang==='zh'?(p.description_zh||p.description_en||''):(p.description_en||p.description_zh||'')}
+function filtered(){const q=$('q').value.toLowerCase(),c=$('cat').value;
+ return all.filter(p=>(!c||(p.categories||[]).includes(c))&&(!q||(title(p)+' '+(p.title_zh||'')+' '+(p.title_en||'')).toLowerCase().includes(q)))}
+function render(){ $('shop').textContent=T[lang].shop; $('more').textContent=T[lang].more;
+ const list=filtered(); $('grid').innerHTML='';
+ list.slice(0,shown).forEach(p=>{const d=document.createElement('div');d.className='card';
+  const img=document.createElement('img');img.loading='lazy';img.src=(p.photos&&p.photos[0])||'';img.alt=title(p);
+  const b=document.createElement('div');b.className='p';
+  b.innerHTML='<div></div><div class="price"></div><div class="muted"></div>';
+  b.children[0].textContent=title(p);b.children[1].textContent=(p.currency||'USD')+' '+(p.price??'');
+  b.children[2].textContent=(p.sizes||'')+' · '+((p.photos||[]).length)+' photos';
+  d.append(img,b);d.onclick=()=>open(p);$('grid').append(d)});
+ $('empty').hidden=list.length>0;$('empty').textContent=T[lang].empty;
+ $('more').style.display=list.length>shown?'block':'none';}
+function open(p){cur=p;idx=0;zoomed=false;show();$('modal').classList.add('open')}
+function show(){const ph=cur.photos||[];$('mimg').src=ph[idx]||'';
+ $('mimg').style.transform=zoomed?'scale(1.8)':'scale(1)';
+ $('minfo').textContent=title(cur)+' · '+(cur.currency||'USD')+' '+(cur.price??'')+' · '+(cur.sizes||'')+' · '+(idx+1)+'/'+ph.length+' · '+desc(cur)}
+$('langBtn').onclick=()=>{lang=lang==='en'?'zh':'en';localStorage.lang=lang;render()};
+$('q').oninput=()=>{shown=24;render()};$('cat').onchange=()=>{shown=24;render()};
+$('more').onclick=()=>{shown+=24;render()};
+$('close').onclick=()=>$('modal').classList.remove('open');
+$('prev').onclick=()=>{idx=(idx-1+cur.photos.length)%cur.photos.length;show()};
+$('next').onclick=()=>{idx=(idx+1)%cur.photos.length;show()};
+$('zoom').onclick=()=>{zoomed=!zoomed;show()};
+$('mimg').onclick=()=>{zoomed=!zoomed;show()};
+fetch('data/products.json').then(r=>r.json()).then(d=>{all=d.products||d||[];render()}).catch(()=>{all=[];render()});
+</script></body></html>

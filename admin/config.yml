@@ -1,0 +1,46 @@
+backend:
+  name: github
+  repo: youmeng00000/youmeng520520
+  branch: main
+  # IMPORTANT / 重要:
+  # Decap CMS on GitHub Pages needs an OAuth proxy (base_url + auth_endpoint)
+  # to log in with GitHub. Without it, the Login button will not work.
+  # 在 GitHub Pages 上用 Decap 登录需要 OAuth 代理服务，
+  # 没配代理时后台登录不了。备用加商品方法看 README。
+  # base_url: https://your-oauth-proxy.example.com
+  # auth_endpoint: auth
+media_folder: images
+public_folder: /shoes-shop/images
+collections:
+  - name: products
+    label: Products / 商品
+    files:
+      - name: products_file
+        label: All products / 全部商品
+        file: data/products.json
+        fields:
+          - name: products
+            label: Products / 商品列表
+            widget: list
+            fields:
+              - { name: title_en, label: "Title (English)", widget: string }
+              - { name: title_zh, label: "标题（中文）", widget: string }
+              - { name: price, label: "Price / 价格", widget: number, value_type: float }
+              - { name: currency, label: "Currency / 币种", widget: select, options: ["USD", "CNY", "EUR"], default: "USD" }
+              - { name: sizes, label: "Sizes / 尺码", widget: string, required: false }
+              - name: categories
+                label: "Categories / 分类"
+                widget: select
+                multiple: true
+                options:
+                  - { label: "Shoes / 鞋", value: "shoes" }
+                  - { label: "Clothes / 衣服", value: "clothes" }
+                  - { label: "Men / 男", value: "men" }
+                  - { label: "Women / 女", value: "women" }
+                  - { label: "Unisex / 男女通用", value: "unisex" }
+              - name: photos
+                label: "Photos / 照片（多张）"
+                widget: list
+                field: { name: photo, label: "Photo / 照片", widget: image }
+              - { name: description_en, label: "Description (English)", widget: text, required: false }
+              - { name: description_zh, label: "介绍（中文）", widget: text, required: false }
